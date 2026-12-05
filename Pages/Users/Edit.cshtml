@@ -1,0 +1,99 @@
+﻿@page
+@model _01_07_2025_tutorial_razor_pages.Pages.Users.EditModel
+
+@{
+    ViewData["Title"] = "Edit";
+}
+
+<h1>Edit</h1>
+
+<h4>@Model.Role</h4>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <form method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="User.Id" />
+            <input type="hidden" asp-for="User.IsInstructor" />
+            <div class="form-group">
+<span class="text-danger">*</span>
+                <label asp-for="User.Email" class="control-label"></label>
+                <input asp-for="User.Email" class="form-control" aria-required="true"/>
+                <span asp-validation-for="User.Email" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+<span class="text-danger">*</span>
+                <label asp-for="User.Password" class="control-label"></label>
+                <input asp-for="User.Password" class="form-control" aria-required="true"/>
+                <span asp-validation-for="User.Password" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+<span class="text-danger">*</span>
+                <label asp-for="User.FirstName" class="control-label"></label>
+                <input asp-for="User.FirstName" class="form-control" aria-required="true"/>
+                <span asp-validation-for="User.FirstName" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+<span class="text-danger">*</span>
+                <label asp-for="User.LastName" class="control-label"></label>
+                <input asp-for="User.LastName" class="form-control" aria-required="true"/>
+                <span asp-validation-for="User.LastName" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="User.BirthDate" class="control-label"></label>
+                <input asp-for="User.BirthDate" class="form-control" />
+                <span asp-validation-for="User.BirthDate" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="User.StreetLine1" class="control-label"></label>
+                <input asp-for="User.StreetLine1" class="form-control" />
+                <span asp-validation-for="User.StreetLine1" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="User.StreetLine2" class="control-label"></label>
+                <input asp-for="User.StreetLine2" class="form-control" />
+                <span asp-validation-for="User.StreetLine2" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="User.City" class="control-label"></label>
+                <input asp-for="User.City" class="form-control" />
+                <span asp-validation-for="User.City" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="User.State" class="control-label"></label>
+                <input asp-for="User.State" class="form-control" />
+                <span asp-validation-for="User.State" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="User.Zip" class="control-label"></label>
+                <input asp-for="User.Zip" class="form-control" />
+                <span asp-validation-for="User.Zip" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="User.Phone" class="control-label"></label>
+                <input asp-for="User.Phone" class="form-control" />
+                <span asp-validation-for="User.Phone" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="User.Link1" class="control-label"></label>
+                <input asp-for="User.Link1" class="form-control" />
+                <span asp-validation-for="User.Link1" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="User.Link2" class="control-label"></label>
+                <input asp-for="User.Link2" class="form-control" />
+                <span asp-validation-for="User.Link2" class="text-danger"></span>
+            </div>
+
+            <div asp-validation-summary="All" class="text-danger"></div>
+
+            <div class="form-group">
+                <input type="submit" value="Save" class="btn btn-primary" />
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

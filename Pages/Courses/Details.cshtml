@@ -1,0 +1,180 @@
+﻿@page "{id:int?}"
+@model _01_07_2025_tutorial_razor_pages.Pages.Courses.DetailsModel
+@using _01_07_2025_tutorial_razor_pages.Services
+@inject IUserContext UserContext
+
+@{
+    ViewData["Title"] = "Details";
+}
+
+<h1>Details</h1>
+
+<div>
+    <h4>Course</h4>
+    <p>
+        <a asp-page="/Assignments/Index" asp-route-CourseId="@Model.Course.Id">View Assignments</a>
+        
+    </p>
+
+    @if (UserContext.IsInstructor)
+    {
+        <p>
+            <a asp-page="/Assignments/Create" asp-route-courseId="@Model.Course.Id">Create Assignment</a>
+        </p>
+    }
+    
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Course.UserId)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.Course.UserId)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Course.CourseName)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.Course.CourseName)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Course.DepartmentCode)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.Course.DepartmentCode)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Course.CreditHours)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.Course.CreditHours)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Course.Capacity)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.Course.Capacity)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Course.MeetingLocation)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.Course.MeetingLocation)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Course.MeetingDays)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.Course.MeetingDays)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Course.StartTime)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.Course.StartTime)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Course.EndTime)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.Course.EndTime)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Course.CourseNumber)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.Course.CourseNumber)
+        </dd>
+    </dl>
+</div>
+
+<script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+<script type="text/javascript">
+    google.charts.load("current", {packages:["corechart"]});
+    google.charts.setOnLoadCallback(drawTeacherAssignmentChart);
+
+    function drawTeacherAssignmentChart()
+    {
+    @{
+        int countA = 0, countB = 0, countC = 0, countD = 0, countE = 0;
+        float? studentsGrade;
+        var studentLetter = "F";
+
+        foreach (var u in Model.RegisteredUserList)
+        {
+
+            var userSubs = Model.SubmissionsList
+                .Where(s => s.StudentId == u.Id && s.ScoredGrade != null)
+                .ToList();
+
+            var finalGrade = userSubs.Any() ? userSubs.Average(s => s.ScoredGrade / s.Assignment.MaxPoints * 100) : 0;
+
+            if (!UserContext.IsInstructor)
+            {
+                if (u.Id == UserContext.UserId)
+                {
+                    studentsGrade = finalGrade;
+
+                    if (studentsGrade >= 90) studentLetter = "A";
+                    else if (studentsGrade >= 80) studentLetter = "B";
+                    else if (studentsGrade >= 70) studentLetter = "C";
+                    else if (studentsGrade >= 60) studentLetter = "D";
+                    else studentLetter = "E";
+
+                }
+            }
+
+            if (finalGrade >= 90) countA++;
+            else if (finalGrade >= 80) countB++;
+            else if (finalGrade >= 70) countC++;
+            else if (finalGrade >= 60) countD++;
+            else countE++;
+        }
+    } 
+
+        var data = google.visualization.arrayToDataTable([
+            ['Grade', 'Count'],
+            ['A', @countA],
+            ['B', @countB],
+            ['C', @countC],
+            ['D', @countD],
+            ['E', @countE]
+        ]);
+
+         var studentSliceIndex = {
+            "A": 0,
+            "B": 1,
+            "C": 2,
+            "D": 3,
+            "E": 4
+         }["@studentLetter"];
+
+
+        var options =
+        {
+            title: 'All Student Grade\'s for this Course',
+            legend: { position: 'none' },
+            colors: ['green', 'lightgreen', 'yellow', 'orange', 'red'],
+            pieSliceTextStyle: {color: 'black'},
+            slices: 
+            {
+                [studentSliceIndex]: { offset: 0.2 }
+            }
+        };
+
+        var chart = new google.visualization.PieChart(document.getElementById('course_chart_div'));
+        chart.draw(data, options);
+    }
+</script>
+<hr />
+<div id="course_chart_div" style="width: 100%; height: 375px; margin-left: 0;"></div>
+<hr />
+
+@if (UserContext.IsInstructor)
+{
+    <div>
+        <a asp-page="./Edit" asp-route-id="@Model.Course.Id">Edit</a> |
+        <a asp-page="./Index">Back to List</a>
+    </div>
+}
+

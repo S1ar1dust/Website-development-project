@@ -1,0 +1,14 @@
+﻿@page
+@model _01_07_2025_tutorial_razor_pages.Pages.Payment.Payment_successModel
+@{
+    ViewData["Title"] = "Successful Payment";
+}
+@{
+    var PAID = ViewData["AmountPaid"];
+}
+
+<div>
+    <h1>Successful Payment</h1>
+    <h3>Your payment of $@PAID was successfully processed</h3>
+    <h3>You are free to exit this page now</h3>
+</div>

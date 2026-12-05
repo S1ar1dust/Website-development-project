@@ -1,0 +1,100 @@
+﻿@page
+@model _01_07_2025_tutorial_razor_pages.Pages.Courses.IndexModel
+@using _01_07_2025_tutorial_razor_pages.Services
+@inject IUserContext UserContext
+
+@{
+    ViewData["Title"] = "Index";
+}
+
+<h1>Index</h1>
+
+@if (UserContext.IsInstructor)
+{
+    <p>
+        <a asp-page="Create">Create New</a>
+    </p>
+}
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.Course[0].CourseName)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Course[0].CreditHours)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Course[0].Capacity)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Course[0].MeetingLocation)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Course[0].MeetingDays)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Course[0].StartTime)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Course[0].EndTime)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Course[0].DepartmentCode)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Course[0].CourseNumber)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model.Course) {
+        <tr>
+            <td>
+                @Html.DisplayFor(modelItem => item.CourseName)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.CreditHours)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Capacity)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.MeetingLocation)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.MeetingDays)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.StartTime)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.EndTime)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.DepartmentCode)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.CourseNumber)
+            </td>
+            @if (UserContext.IsInstructor)
+            {
+                <td>
+                    <a asp-page="./Edit" asp-route-id="@item.Id">Edit</a> |
+                    <a asp-page="./Details" asp-route-id="@item.Id">Details</a> |
+                    <a asp-page="./Delete" asp-route-id="@item.Id">Delete</a>
+                </td>  
+            }
+            else
+            {
+                <td>
+                    <a asp-page="./Details" asp-route-id="@item.Id">Details</a>
+                </td>    
+            }
+
+        </tr>
+}
+    </tbody>
+</table>

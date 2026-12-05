@@ -1,0 +1,80 @@
+﻿@page
+@model _01_07_2025_tutorial_razor_pages.Pages.Users.RegisterModel
+
+@{
+    ViewData["Title"] = "Register";
+}
+
+<h1>Register new User</h1>
+
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <form method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <!-- <input type="hidden" asp-for="User.Id" /> -->
+            <div class="form-group">
+<span class="text-danger">*</span>
+                <label asp-for="User.Email" class="control-label"></label>
+                <input asp-for="User.Email" class="form-control" aria-required="true"/>
+                <span asp-validation-for="User.Email" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+<span class="text-danger">*</span>
+                <label asp-for="User.Password" class="control-label"></label>
+                <input asp-for="User.Password" class="form-control" aria-required="true"/>
+                <span asp-validation-for="User.Password" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+<span class="text-danger">*</span>
+                <label asp-for="User.FirstName" class="control-label"></label>
+                <input asp-for="User.FirstName" class="form-control" aria-required="true"/>
+                <span asp-validation-for="User.FirstName" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+<span class="text-danger">*</span>
+                <label asp-for="User.LastName" class="control-label"></label>
+                <input asp-for="User.LastName" class="form-control" aria-required="true"/>
+                <span asp-validation-for="User.LastName" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="User.BirthDate" class="control-label"></label>
+                <input asp-for="User.BirthDate" class="form-control" />
+                <span asp-validation-for="User.BirthDate" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+<span class="text-danger">*</span>
+                <label asp-for="User.IsInstructor" class="control-label"></label>
+                <div class="form-check-inline">
+                    <input class="form-check-input" type="radio" asp-for="User.IsInstructor" value="true" id="roleTeacher"/>
+                    <label class="form-check-label" for="roleTeacher">Teacher</label>
+                </div>
+                <span class="text-danger"></span>
+                <div class="form-check-inline">
+                    <input class="form-check-input" type="radio" asp-for="User.IsInstructor" value="false" id="roleStudent" />
+                    <label class="form-check-label" for="roleStudent">Student</label>
+                </div>
+            </div>
+
+            <!-- Testing
+            <div asp-validation-summary="All" class="text-danger"></div>
+            -->
+
+            <span asp-validation-for="User.IsInstructor" class="text-danger d-block"></span>
+            <div class="form-group">
+                <input type="submit" value="Register" class="btn btn-primary" />
+            </div>
+        </form>
+    </div>
+</div>
+@*
+    <!-- Removed the Back to index link as you can just click on home to go back.-->
+    <div>
+    <a asp-page="./Index">Back to List</a>
+    </div>
+*@
+
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

@@ -1,0 +1,47 @@
+@page
+@model _01_07_2025_tutorial_razor_pages.Pages.Users.CalendarModel
+@{
+    ViewData["Title"] = "Calendar";
+}
+
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+    <meta charset='utf-8' />
+    <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.20/index.global.min.js'></script>
+    <script>
+        console.log(@Html.Raw(Json.Serialize(Model.events)));
+
+        var myEvents = @Html.Raw(Json.Serialize(Model.events))
+        document.addEventListener('DOMContentLoaded', function() {
+          var calendarEl = document.getElementById('calendar');
+            var calendar = new FullCalendar.Calendar(calendarEl, {
+        //initialDate: '2023-01-12',
+        initialView: 'timeGridWeek',
+        nowIndicator: true,
+        headerToolbar: {
+          left: 'prev,next today',
+          center: 'title',
+          right: 'dayGridMonth,timeGridWeek,timeGridDay,listWeek'
+        },
+        navLinks: true, // can click day/week names to navigate views
+        editable: true,
+        selectable: true,
+        selectMirror: true,
+        dayMaxEvents: true,
+            events: myEvents,
+
+          });
+
+          calendar.render();
+        });
+
+    </script>
+</head>
+<body>
+    <!-- This input field is provided by Google's Gemini. It provides the userId to the javascript file -->
+    <!-- This may not be needed anymore -->
+    <input type="hidden" id="userId" value="@Model.User?.Id" />
+    <div id='calendar'></div>
+</body>
+</html>

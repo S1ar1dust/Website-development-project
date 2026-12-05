@@ -1,0 +1,77 @@
+﻿@page
+@model _01_07_2025_tutorial_razor_pages.Pages.Users.HomeModel
+@{
+    ViewData["Title"] = "Home";
+}
+
+<h1>Home</h1>
+<h2>Welcome @Html.DisplayFor(model => model.User.FirstName) @Html.DisplayFor(model => model.User.LastName)</h2>
+
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4" style="float: left; width: 80%">
+    @foreach (var course in Model.Courses)
+    {
+        <div class="col">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-2 text-muted">
+                        @course.CourseName
+                    </h6>
+
+                    <p class="card-text mb-1">
+                        <strong>Days:</strong> @course.MeetingDays
+                    </p>
+
+                    <p class="card-text mb-1">
+                        <strong>Time:</strong>
+                        @course.StartTime.ToString("h:mm tt")
+                        -
+                        @course.EndTime.ToString("h:mm tt")
+                    </p>
+
+                    <p class="card-text mb-1">
+                        <strong>Location:</strong> @course.MeetingLocation
+                    </p>
+
+                    <p class="card-text">
+                        <strong>Capacity:</strong> @course.Capacity
+                    </p>
+                </div>
+                <div class="card-footer text-center bg-white">
+                    <a class="btn btn-sm btn-primary"
+                        asp-page="/Courses/Details"
+                        asp-route-id="@course.Id">
+                        View Course
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<div style="float: right; width: 20%">
+    @foreach (var assignment in Model.Assignments)
+    {
+        <div class="row mb-3"> 
+                <div class="col-10">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <h6 class="card-subtitle mb-2 text-muted">
+                            <strong>@assignment.Title</strong>
+                        </h6>
+                        <p class="card-text mb-1">
+                            Due Date: @assignment.DueDate
+                        </p>
+                        <p class="card-text">
+                            Course: @assignment.Course.CourseName.ToString()
+                        </p>
+                        <a class="btn btn-sm btn-primary"
+                               asp-page="../Assignments/Submit"
+                            asp-route-id="@assignment.Id">   <!-- This will eventually lead to the actual Assignment Submission Page! For now it is not working. -->
+                            View Assignment
+                        </a>
+                    </div>
+                </div>
+            </div>
+            </div>
+    }
+</div>

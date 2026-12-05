@@ -1,0 +1,68 @@
+﻿@page 
+@addTagHelper*, Microsoft.AspNetCore.Mvc.TagHelpers
+@model _01_07_2025_tutorial_razor_pages.Pages.Files.ProfilePicModel
+@using _01_07_2025_tutorial_razor_pages.Models
+
+@{
+	ViewData["Title"] = "Profile Picture Selection";
+}
+
+
+<!DOCTYPE html>
+
+<html>
+	<head>
+		<meta name="viewport" content="width=device-width" />
+		<title>Index</title>
+	</head>
+
+	<body>
+		<div>
+		<span>Current Picture: <strong>@(Model.CurrentProfilePicName ?? "No picture selected")</strong></span>
+		</div>
+		<!-- Upload Files -->
+		<form method="post" enctype="multipart/form-data">
+			<span>Select File</span>
+			<input type="hidden" name="id" value="@Model.UserId" />
+			<input type="file" name="postedFiles" multiple accept=".png,.jpg,.jpeg,.gif,.bmp,.webp" />
+			<input type="submit" value="Upload" asp-page-handler="Upload" />
+			<br />
+			<span style="color:green">@Html.Raw(Model.Message)</span>
+		</form>
+		<br />
+		<br />
+		<form method="post" asp-page-handler="SelectProfilePic">
+			<table>
+				<!--Table Head-->
+				<thead>
+					<tr>
+						<th>File Name</th>
+						<th>Select As Profile Pic</th>
+					</tr>
+				</thead>
+				<!--Table Body-->
+				<tbody>
+					@foreach (FileModel file in Model.Files)
+					{
+						<tr>
+							<td>@file.FileName</td>
+							<td>
+								<button type="submit" name="SelectProfilePic" value="@file.FileName">Select</button>
+								<a href="@Url.Page("Index", "DownloadFile", new { fileName = file.FileName })">Download</a>
+								<a href="@Url.Page("Delete", new { id = file.Id })">Delete</a>
+							</td>
+						</tr>
+					}
+				</tbody>
+			</table>
+		</form>
+	<span style="color:green">@Html.Raw(Model.Message)</span>
+
+	
+	</body>
+
+<div>
+	<a asp-page="./Index">Add New Files</a> | 
+	<a asp-page="/Users/Profile">Back To Profile</a>
+</div>
+</html>

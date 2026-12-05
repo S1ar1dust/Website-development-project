@@ -1,0 +1,26 @@
+﻿@model List<_01_07_2025_tutorial_razor_pages.Models.Notification>
+
+<ul class="dropdown-menu" aria-labelledby="dropdownMenuButton" id="notificationsDropDownMenu">
+    @foreach (var item in Model)
+    {
+        @if (item.Viewed == '0')
+        {
+            <li style="white-space: wrap; border-width: 3px; border-color:black; list-style-position: inside">
+                <span style="color: red">&#9679</span>
+                <span>@item.CourseCodeNumber</span>
+                <span>@item.AssignmentName</span>
+                <span>@item.Event</span>
+                <span>@item.CreatedDateTime.Date</span>
+            </li>
+        } else
+        {
+            <li style="white-space: wrap; border-width: 3px; border-color:black; list-style-position: inside">
+                <span style="color: green">&#9679</span>
+                <span>@item.CourseCodeNumber</span>
+                <span>@item.AssignmentName</span>
+                <span>@item.Event</span>
+                <span>@item.CreatedDateTime.Date</span>
+            </li>
+        }
+    }
+</ul>

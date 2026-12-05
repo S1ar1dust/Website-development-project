@@ -1,0 +1,110 @@
+﻿@page
+@using _01_07_2025_tutorial_razor_pages.Services
+@model _01_07_2025_tutorial_razor_pages.Pages.Assignments.SubmissionsModel
+@using _01_07_2025_tutorial_razor_pages.Models
+@inject IUserContext UserContext
+
+@{
+    ViewData["Title"] = "Assignment Submissions";
+}
+
+@if (Model.SubmissionsList.Any(s => s.ScoredGrade.HasValue))
+{
+    <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+    <script type="text/javascript">
+        google.charts.load("current", {packages:["corechart"]});
+        google.charts.setOnLoadCallback(drawTeacherAssignmentChart);
+
+        function drawTeacherAssignmentChart()
+        {
+            var data = google.visualization.arrayToDataTable([
+                ['Percentage Grade'],
+                // Make sure to only grab values, not any NULL grades
+                @foreach (var s in Model.SubmissionsList.Select(s => s.ScoredGrade).Where(g => g.HasValue))
+                {
+                        var pct = (s.Value / Model.CurrentAssignment.MaxPoints) * 100;
+                        @:[ @pct ],
+                }
+            ]);
+
+            var options =
+            {
+                title: 'All Student Grade\'s for this Assignment',
+                legend: { position: 'none' },
+                colors: ['lightgreen'],
+                histogram:
+                {
+                    bucketSize: 5,
+                    lastBucketPercentile: 5,
+                    minValue: 0,
+                    maxValue: 100
+                }
+            };
+
+            var chart = new google.visualization.Histogram(document.getElementById('teacher_submissions_chart_div'));
+            chart.draw(data, options);
+        }
+    </script>
+    <hr/>
+    <div id="teacher_submissions_chart_div" style="width: 100%; height: 375px; margin-left: 0;"></div>
+    <hr />
+} 
+
+
+@foreach (var item in Model.SubmissionsList)
+{
+    @if (@item.ScoredGrade == null)
+    {
+        <div class="card" style="border-color: darkred;">
+            <div class="card-header" style="background-color: #e65a50">
+                @item.User.FirstName @item.User.LastName
+            </div>
+
+            <div class="card-body" style="background-color: #e8685f">
+                <blockquote class="blockquote mb-0">
+                    <label style="margin-right: 65%">@item.SubmitDate</label>
+
+                    @if (item.ScoredGrade == null)
+                    {
+                        <label>0 / @Model.CurrentAssignment.MaxPoints</label>
+                    } else
+                    {
+                        <label>@item.ScoredGrade / @Model.CurrentAssignment.MaxPoints</label>
+                    }       
+
+                    @if (UserContext.IsInstructor)
+                    {
+                        <a asp-page="./Submit" asp-route-id="@item.AssignmentId" asp-route-studentId="@item.StudentId" style="margin: 2%">Grade</a>
+                    }
+                </blockquote>
+            </div>
+        </div>
+    } else
+    {
+        <div class="card" style="border-color: darkgreen;">
+            <div class="card-header" style="background-color: #48b516">
+                @item.User.FirstName @item.User.LastName
+            </div>
+
+            <div class="card-body" style="background-color: #6cb849">
+                <blockquote class="blockquote mb-0">
+                    <label style="margin-right: 65%">@item.SubmitDate</label>
+
+                    @if (item.ScoredGrade == null)
+                    {
+                        <label>0 / @Model.CurrentAssignment.MaxPoints</label>
+                    }
+                    else
+                    {
+                        <label>@item.ScoredGrade / @Model.CurrentAssignment.MaxPoints</label>
+                    }
+
+                    @if (UserContext.IsInstructor)
+                    {
+                        <a asp-page="./Submit" asp-route-id="@item.AssignmentId" asp-route-studentId="@item.StudentId" style="margin: 2%">Grade</a>
+                    }
+                </blockquote>
+            </div>
+        </div>
+    }
+}

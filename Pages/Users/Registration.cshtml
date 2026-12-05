@@ -1,0 +1,121 @@
+﻿@page "{searchString?}"
+@model _01_07_2025_tutorial_razor_pages.Pages.Users.RegistrationModel
+@{
+    ViewData["Title"] = "Registration";
+}
+
+<h1>Registration</h1>
+<br />
+
+<div>
+<h4>Your Registered Courses</h4>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>
+                    @Html.DisplayNameFor(model => model.CourseList[0].CourseName)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(model => model.CourseList[0].DepartmentCode)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(model => model.CourseList[0].CreditHours)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(model => model.CourseList[0].Capacity)
+                </th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.RegistrationList)
+            {
+                <tr>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.CourseName)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.DepartmentCode)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.CreditHours)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.Capacity)
+                    </td>
+                    <td>
+                        <a asp-page="./RegistrationDelete"
+                           asp-route-courseId="@item.Id"
+                           asp-route-userId="@Model.UserData.Id">
+                            Drop
+                        </a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<form>
+    <p>
+        <select asp-for="CourseDepartment" asp-items="Model.Departments">
+            <option value="">All</option>
+        </select>
+        <label>Title: <input type="text" asp-for="SearchString" /></label>
+        <input type="submit" value="Filter" />
+    </p>
+</form>
+
+<div>
+    <h4>All Courses</h4>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>
+                    @Html.DisplayNameFor(model => model.CourseList[0].CourseName)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(model => model.CourseList[0].DepartmentCode)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(model => model.CourseList[0].CreditHours)
+                </th>
+                <th>
+                    @Html.DisplayNameFor(model => model.CourseList[0].Capacity)
+                </th>
+                <th>
+                    <a>Registered</a>
+                </th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var crs in Model.CourseList)
+            {
+                <tr>
+                    <td>
+                        @Html.DisplayFor(modelItem => crs.CourseName)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => crs.DepartmentCode)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => crs.CreditHours)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => crs.Capacity)
+                    </td>
+                    <td>
+                        @(Model.RegistrationList.Any(r => r.Id == crs.Id) ? "Yes" : "No")
+                    </td>
+                    <td>
+                        <form method="post">
+                            <input type="hidden" name="courseId" value="@crs.Id" />
+                            <input type="submit" value="Register" class="btn btn-primary" />
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

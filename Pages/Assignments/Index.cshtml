@@ -1,0 +1,93 @@
+﻿@page
+@using _01_07_2025_tutorial_razor_pages.Services
+@model _01_07_2025_tutorial_razor_pages.Pages.Assignments.IndexModel
+@using _01_07_2025_tutorial_razor_pages.Models
+@inject IUserContext UserContext
+
+@{
+    ViewData["Title"] = "Assignments Home";
+}
+
+<h1>Assignments</h1>
+
+@if (UserContext.IsInstructor)
+{
+    <p>
+        <a asp-page="Create" asp-route-CourseId="@Model.CourseId">Create New Assignment</a>
+    </p>
+}
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.AssignmentList[0].CourseId)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.AssignmentList[0].Title)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.AssignmentList[0].Description)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.AssignmentList[0].DueDate)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.AssignmentList[0].DueTime)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.AssignmentList[0].MaxPoints)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.AssignmentList[0].SubmissionType)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model.AssignmentList) {
+        <tr>
+            <td>
+                @item.CourseId
+            </td>
+            <td>
+                @item.Title
+            </td>
+            <td>
+                @item.Description
+            </td>
+            <td>
+                @item.DueDate
+            </td>
+            <td>
+                @item.DueTime
+            </td>
+            <td>
+                @item.MaxPoints
+            </td>
+            <td>
+                @item.SubmissionType
+            </td>
+            <td>
+                @if (UserContext.IsInstructor)
+                {
+                    <div>
+                            <a asp-page="./Submissions" asp-route-AssignmentId="@item.Id">Grade Assignments</a> |
+                        <a asp-page="./Edit" asp-route-id="@item.Id">Edit</a> |
+                        <a asp-page="./Details" asp-route-id="@item.Id">Details</a> |
+                        <a asp-page="./Delete" asp-route-id="@item.Id">Delete</a>
+                    </div>
+                }
+                else
+                {
+                    <div>
+                        <a asp-page="./Submit" asp-route-id="@item.Id">Submit</a>
+                    </div>
+                        
+                }
+
+            </td>
+        </tr>
+}
+    </tbody>
+</table>

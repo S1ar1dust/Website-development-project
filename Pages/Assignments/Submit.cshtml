@@ -1,0 +1,188 @@
+﻿@page "/Assignments/Submit"
+@model _01_07_2025_tutorial_razor_pages.Pages.Assignments.SubmitModel
+@using _01_07_2025_tutorial_razor_pages.Services
+@inject IUserContext UserContext
+
+@{
+    ViewData["Title"] = "Submit Assignment";
+    //Layout = "~/Pages/Shared/_Layout.cshtml";
+    //var isReadOnly = true;
+
+
+}
+<h1>@Html.DisplayFor(model => model.Course.CourseName)</h1>
+<div style="display: flex; align-items: baseline; gap: 1em">
+    <h2>@Html.DisplayFor(model => model.Assignment.Title)</h2>
+
+    <h5>Due: @Html.DisplayFor(model => model.Assignment.DueDate) at @Html.DisplayFor(model => model.Assignment.DueTime)</h5>
+    <!--Add a if statment if submition was after due date it displays a red "Late"-->
+    @if (Model.currentSubmition?.SubmitDate.HasValue == true && DateOnly.FromDateTime(Model.currentSubmition.SubmitDate.Value) > Model.Assignment.DueDate)
+    {
+        <span style="color: red">Late</span>
+    }
+    <!--If grade in submition is not null display number-->
+    <h5 style="margin-left:auto;">
+        @if(Model.currentSubmition != null)
+        {
+            @if (Model.currentSubmition.ScoredGrade != null)
+            {
+                <span>@(Model.currentSubmition.ScoredGrade)</span>
+                <span>/</span>
+                <span>@Html.DisplayFor(ModelBinderAttribute => ModelBinderAttribute.Assignment.MaxPoints)</span>
+            }
+            else
+            {
+                <span> @Html.DisplayFor(ModelBinderAttribute => ModelBinderAttribute.DisplayGrade)</span>
+                <span>/</span>
+                <span>@Html.DisplayFor(ModelBinderAttribute => ModelBinderAttribute.Assignment.MaxPoints)</span>
+            }
+        }
+        else
+        {
+            <span> @Html.DisplayFor(ModelBinderAttribute => ModelBinderAttribute.DisplayGrade)</span>
+            <span>/</span>
+            <span>@Html.DisplayFor(ModelBinderAttribute => ModelBinderAttribute.Assignment.MaxPoints)</span>
+        }
+    </h5>
+</div>
+<hr />
+<div class="row">
+    @Html.DisplayFor(model => model.Assignment.Description)
+</div>
+
+<hr />
+
+@if (Model.currentSubmition?.File != null && Model.Assignment.SubmissionType == "F")
+{
+    <div>
+        <table>
+            <tr>
+                <th>Submited File</th>
+                <th></th>
+            </tr>
+            <tr>
+                <td>@Model.currentSubmition.File.FileName</td>
+                <td><a href="@Url.Page("Submit","DownloadFile", new { fileName = Model.currentSubmition.File.FileName })">Download</a></td>
+            </tr>
+        </table>
+    </div>
+
+    <hr />
+}
+
+<div class="row">
+    <div class="col-md-4">        
+
+            @if (UserContext.IsInstructor)
+            {
+                @if (Model.Assignment.SubmissionType == "T" && Model.currentSubmition != null)
+                {
+                <h3>Student's Text Submission</h3>
+                <textarea rows="6" style="width:50%; padding:0.5em;" readonly>@Model.currentSubmition.TextSubmission</textarea>
+                 
+                    
+                }
+                if (Model.currentSubmition != null)
+                {
+                    <form method="post" asp-page-handler="SaveGrade" asp-route-id="@Model.Assignment.Id" asp-route-studentId="@Model.currentSubmition.StudentId">
+                        <div class="form-group">
+                            <label>Grade:</label>
+                            <input type="number" asp-for="GradeInput" class="form-control"
+                                   min="0" max="@Model.Assignment.MaxPoints" />
+                            <button type="submit" class="btn btn-primary">Save Grade</button>
+                        </div>
+                    </form>
+                }
+            <!--I put it up higher so it could also be used if the student comes back.-->
+            
+            }  
+            else
+            {
+                @if (Model.Assignment.SubmissionType == "T")
+                {
+                    <!-- Text Submission -->
+                    <form method="post" asp-page-handler="TextSubmit" asp-route-id="@Model.Assignment.Id">
+                        <div class="form-group">
+                            <label for="SubmissionText">Text Answer:</label>
+                            <textarea asp-for="SubmissionText" rows="6" style="width:50%; padding:0.5em;"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Submit</button>
+                        <br />
+                        <span style="color:green">@Html.Raw(Model.Message)</span>
+                    </form>
+                }
+                else
+                {
+                <!--Add if statment that shows previosly submited file name.-->
+                <!-- File Submission -->
+                <form method="post" enctype="multipart/form-data" asp-page-handler="Upload" asp-route-id="@Model.Assignment.Id">
+                    <span>Select File</span>
+
+                    <input asp-for="PostedFiles" type="file" multiple />
+                    <button type="submit" class="btn btn-primary" >Submit</button>
+                    <br />
+                    <span style="color:green">@Html.Raw(Model.Message)</span>
+                </form>
+          
+                }
+            }
+    </div>
+</div>
+
+<div>
+    <a asp-page="./Index" asp-route-CourseId="@Model.Assignment.CourseId">Back to List</a> 
+    @if (UserContext.IsInstructor)
+    {
+        <a> | </a>
+        <a asp-page="./Submissions" asp-route-AssignmentId="@Model.Assignment.Id">Back to Submitions</a>
+    }
+</div>
+
+
+@if (Model.currentSubmition != null && Model.currentSubmition?.ScoredGrade != null && !UserContext.IsInstructor)
+{
+    <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+    <script type="text/javascript">
+        google.charts.load("current", { packages: ["corechart"] });
+        google.charts.setOnLoadCallback(drawStudentAssignmentChart);
+
+        function drawStudentAssignmentChart() {
+        var data = google.visualization.arrayToDataTable([
+            ['Percentage Grade', 'Your Percentage Grade'],
+            @foreach (var s in Model.SubmissionsList)
+            {
+                    var pct = (s.ScoredGrade.HasValue ? (s.ScoredGrade.Value / Model.Assignment.MaxPoints) * 100 : (double?)null);
+                    var isCurrent = (Model.currentSubmition != null && s.StudentId == Model.currentSubmition.StudentId);
+
+                    if (pct.HasValue)
+                    {
+                        @:[ @(isCurrent ? "null" : pct), @(isCurrent? pct : "null")],
+                    }
+            }
+        ]);
+            var options = {
+                title: 'All Student\'s Grades for this Assignment',
+                legend: { position: 'none' },
+                colors: ['lightgreen', 'purple'],            
+                histogram: {
+                    bucketSize: 5,
+                    lastBucketPercentile: 5,
+                    minValue: 0,
+                    maxValue: 100
+                }
+            };
+
+            var chart = new google.visualization.Histogram(document.getElementById('student_submissions_chart_div'));
+            chart.draw(data, options);
+        }
+    </script>
+
+    <hr/>
+    <div id="student_submissions_chart_div" style="width: 100%; height: 375px; margin-left: 0;"></div>
+    <hr/>
+}
+
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
